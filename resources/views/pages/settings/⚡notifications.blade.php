@@ -167,6 +167,7 @@ new #[Title('Notifications')] class extends Component {
                 $reasons = [
                     'recorded-today' => __('skipped: you already recorded spending today'),
                     'no-spend-today' => __('skipped: you marked today as a no-spend day'),
+                    'paid-today' => __('skipped: you ticked off a fixed item today'),
                     'no push subscription' => __('not sent: no device has notifications turned on'),
                 ];
                 $timezone = auth()->user()->settings()->timezone;

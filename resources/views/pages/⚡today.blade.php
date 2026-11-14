@@ -42,7 +42,7 @@ new #[Title('Today')] class extends Component {
     {
         $item = collect($this->overview->fixedItems)->first(fn ($item): bool => $item->line->lineId === $budgetLineId);
         $paid = app(ToggleLinePaid::class)->handle($this->user(), $this->overview->period, $budgetLineId);
-        unset($this->overview);
+        unset($this->overview, $this->activeDates, $this->streak);
 
         if ($paid) {
             $depositedInto = $this->overview->period->lineStatuses()->where('budget_line_id', $budgetLineId)->whereNotNull('pocket_movement_id')->exists()
@@ -59,7 +59,7 @@ new #[Title('Today')] class extends Component {
 
         if ($status !== null) {
             app(ToggleLinePaid::class)->handle($this->user(), $this->overview->period, $budgetLineId);
-            unset($this->overview);
+            unset($this->overview, $this->activeDates, $this->streak);
         }
     }
 
@@ -408,7 +408,7 @@ new #[Title('Today')] class extends Component {
                 <x-no-spend-button :marked="$overview->noSpendMarked" />
             </x-slot>
         </x-ui.empty-state>
-    @elseif ($overview->spentToday === 0)
+    @elseif ($overview->spentToday === 0 && ! $overview->paidToday)
         <div class="mt-3 flex justify-center">
             <x-no-spend-button :marked="$overview->noSpendMarked" />
         </div>

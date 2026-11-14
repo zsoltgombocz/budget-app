@@ -10,6 +10,7 @@
     "Budget alert": "Keret figyelmeztetés",
     "skipped: you already recorded spending today": "kihagyva: ma már rögzítettél",
     "skipped: you marked today as a no-spend day": "kihagyva: ma „nem költöttem” napot jelöltél",
+    "skipped: you ticked off a fixed item today": "kihagyva: ma kipipáltál egy fix tételt",
     "not sent: no device has notifications turned on": "nem ment el: egyik eszközön sincs bekapcsolva az értesítés",
     "Recent notifications": "Legutóbbi értesítések",
     "What the app sent or skipped, and whether the push service accepted it.": "Mit küldött vagy hagyott ki az app, és átvette-e a push szolgáltatás.",

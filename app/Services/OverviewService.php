@@ -62,6 +62,7 @@ final readonly class OverviewService
             spentToday: (int) $period->transactions()->whereDate('occurred_on', $today->toDateString())->sum('amount'),
             noSpendMarked: $user->dayMarks()->whereDate('date', $today->toDateString())->exists(),
             dailySpent: $this->dailySpent($period, $today),
+            paidToday: $period->lineStatuses()->whereDate('paid_on', $today->toDateString())->exists(),
         );
     }
 

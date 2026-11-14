@@ -2,12 +2,14 @@
 
 namespace App\Services;
 
+use App\Models\PeriodLineStatus;
 use App\Models\User;
 use App\Services\Data\StreakState;
 use Carbon\CarbonImmutable;
 
 /**
- * The streak: days in a row on which something was recorded or "Ma nem költöttem" was marked.
+ * The streak: days in a row on which something was recorded, a fixed item was ticked off as paid,
+ * or "Ma nem költöttem" was marked.
  *
  * Today still counts as open until the day ends, so a streak that reached yesterday is alive.
  * One missed day in any seven is a rest day ("pihenőnap"): it does not count, but the streak goes on.
@@ -18,7 +20,7 @@ final class Streak
     public const int REST_EVERY = 7;
 
     /**
-     * @param  list<string>  $activeDates  Y-m-d dates with an entry or a no-spend mark
+     * @param  list<string>  $activeDates  Y-m-d dates with an entry, a paid fixed item or a no-spend mark
      */
     public function current(array $activeDates, CarbonImmutable $today): int
     {
@@ -60,7 +62,9 @@ final class Streak
         $since = $today->subDays($days)->toDateString();
         $dates = [];
 
-        foreach ([...$user->transactions()->whereDate('occurred_on', '>=', $since)->pluck('occurred_on'), ...$user->dayMarks()->whereDate('date', '>=', $since)->pluck('date')] as $date) {
+        $paidOn = PeriodLineStatus::query()->where('user_id', $user->id)->whereDate('paid_on', '>=', $since)->pluck('paid_on');
+
+        foreach ([...$user->transactions()->whereDate('occurred_on', '>=', $since)->pluck('occurred_on'), ...$user->dayMarks()->whereDate('date', '>=', $since)->pluck('date'), ...$paidOn] as $date) {
             if ($date instanceof CarbonImmutable) {
                 $dates[$date->toDateString()] = true;
             }

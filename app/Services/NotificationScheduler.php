@@ -60,6 +60,8 @@ final readonly class NotificationScheduler
                 $this->logger->skipped($user, 'daily-reminder', 'recorded-today');
             } elseif ($user->dayMarks()->whereDate('date', $today->toDateString())->exists()) {
                 $this->logger->skipped($user, 'daily-reminder', 'no-spend-today');
+            } elseif ($period->lineStatuses()->whereDate('paid_on', $today->toDateString())->exists()) {
+                $this->logger->skipped($user, 'daily-reminder', 'paid-today');
             } else {
                 $streak = $this->streak->stateForUser($user, $today);
                 $this->send($user, new DailyReminder($today->toDateString(), $streak->restAvailable ? 0 : $streak->current));

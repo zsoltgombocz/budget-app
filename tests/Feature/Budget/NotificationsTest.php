@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Budget\RecordTransaction;
+use App\Actions\Budget\ToggleLinePaid;
 use App\Enums\PeriodMode;
 use App\Models\BudgetLine;
 use App\Models\Category;
@@ -13,6 +14,7 @@ use App\Notifications\PaydayReminder;
 use App\Notifications\PeriodEndReminder;
 use App\Services\NotificationScheduler;
 use App\Services\PeriodService;
+use App\Services\Streak;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Notification;
 use NotificationChannels\WebPush\WebPushChannel;
@@ -65,6 +67,19 @@ it('says in the daily reminder when the streak ends tonight, but not while a res
     $this->scheduler->run($this->user, budapest('2026-10-15 21:00'));
 
     Notification::assertSentTo($this->user, DailyReminder::class, fn (DailyReminder $n): bool => $n->date === '2026-10-15' && $n->streakAtRisk === 4);
+});
+
+it('counts a fixed item ticked off as paid toward the streak, and does not remind that day', function (): void {
+    $this->travelTo(budapest('2026-10-14 12:00'));
+    $this->user->dayMarks()->create(['date' => '2026-10-13']);
+    $rent = BudgetLine::query()->whereRelation('category', 'name', 'Rent')->firstOrFail();
+    $period = resolve(PeriodService::class)->forDate($this->user, budapest('2026-10-14'));
+
+    resolve(ToggleLinePaid::class)->handle($this->user, $period, $rent->id);
+
+    expect(resolve(Streak::class)->stateForUser($this->user, budapest('2026-10-14'))->current)->toBe(2)
+        ->and($this->scheduler->run($this->user, budapest('2026-10-14 20:31')))->toBe([])
+        ->and($this->user->notificationLogs()->value('reason'))->toBe('paid-today');
 });
 
 it('respects a disabled reminder', function (): void {

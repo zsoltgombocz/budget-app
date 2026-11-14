@@ -19,6 +19,7 @@ final readonly class Overview
         public int $spentToday,
         public bool $noSpendMarked,
         public array $dailySpent = [],
+        public bool $paidToday = false,
     ) {}
 
     /**
