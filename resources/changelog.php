@@ -7,8 +7,12 @@
 return [
     [
         'version' => '1.10.0',
-        'date' => '2026-10-24',
+        'date' => '2026-12-06',
         'changes' => [
+            ['hu' => 'Befektetések a Pénzeim alatt (Plusz): minden számla értéke a saját devizájában és forintban, az MNB napi árfolyamán, görbével. Kézzel írod be, vagy az Interactive Brokers minden reggel frissíti egy csak olvasható tokennel.', 'en' => 'Investments under My money (Plusz): each account in its own currency and in your base currency at the MNB daily rate, with a curve. Typed in by hand, or refreshed every morning from Interactive Brokers with a read-only token.'],
+            ['hu' => 'A célösszeges perselyen látod, kb. hány hónap alatt telik meg a havi félretételből.', 'en' => 'A pocket with a target shows roughly how many months the monthly saving takes to fill it.'],
+            ['hu' => 'A kipipált havi félretétel azonnal bekerül a perselyébe; a pipa visszavonásával kikerül. A persely egyenlegét az összegre koppintva javíthatod.', 'en' => 'A monthly saving ticked off goes into its pocket right away; taking the tick back takes it out. Tap a pocket balance to correct it.'],
+            ['hu' => 'A zárásnál megadhatod a következő havi fizetést, ha más lesz.', 'en' => 'At closing you can enter next month’s income if it changes.'],
             ['hu' => 'A Ma oldal egy számot mutat: mennyi marad a hónap végére. Alatta egy görbe a hónapodról, az (i) gomb elmagyarázza.', 'en' => 'Today shows one number: what is left at month end. Below it a curve of your month; the (i) button explains it.'],
             ['hu' => 'A keretek csempéken: látod, mennyi maradt bennük, a túllépett keret piros.', 'en' => 'Budgets as tiles: you see what is left in each, an overspent one turns red.'],
             ['hu' => 'Sorozat, heti kihívás és mérföldkövek: a láng mutatja, hány napja vezeted folyamatosan.', 'en' => 'Streak, weekly challenge and milestones: the flame shows how many days in a row you have kept it up.'],
