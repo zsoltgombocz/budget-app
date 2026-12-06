@@ -1228,5 +1228,7 @@
     "IBKR: Date Format": "Date Format",
     "Open the Flex Web Service setting, turn it on and generate a token. It can only read reports: it cannot trade or move money.": "Nyisd meg a Flex Web Service beállítást, kapcsold be, és generálj tokent. Csak kimutatást tud olvasni, kereskedni és pénzt mozgatni nem.",
     "Open Flex Web Service": "Flex Web Service megnyitása",
-    "Last updated: :date": "Utoljára frissítve: :date"
+    "Last updated: :date": "Utoljára frissítve: :date",
+    "{1} about :count month|[2,*] about :count months": "{1} kb. :count hónap|[2,*] kb. :count hónap",
+    "Target reached": "Megvan a cél"
 }

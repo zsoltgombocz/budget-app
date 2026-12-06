@@ -480,6 +480,23 @@ new #[Title('Pockets and loans')] class extends Component {
         return (int) $pocket->budgetLines->sum('amount');
     }
 
+    /**
+     * Roughly how long the pocket's monthly saving takes to reach the goal ("about 5 months"),
+     * null when it is already there or nothing goes into it.
+     */
+    public function timeToGoal(Pocket $pocket, int $goal): ?string
+    {
+        $count = app(\App\Services\ForecastService::class)->periodsToGoal($pocket->balance, $goal, $this->monthlyDeposit($pocket));
+
+        if ($count === null || $count === 0) {
+            return null;
+        }
+
+        return $this->user()->settings()->period_mode === PeriodMode::Payday
+            ? trans_choice('{1} about :count payday|[2,*] about :count paydays', $count, ['count' => $count])
+            : trans_choice('{1} about :count month|[2,*] about :count months', $count, ['count' => $count]);
+    }
+
     private function input(?int $amount): string
     {
         return $amount === null ? '' : str_replace('.', ',', Money::toInput($amount, $this->currency));
@@ -612,7 +629,7 @@ new #[Title('Pockets and loans')] class extends Component {
             <div class="num mt-2.5 flex justify-between text-sm text-hero-soft">
                 @if ($missing > 0)
                     <span>{{ __(':amount to go', ['amount' => money($missing)]) }}</span>
-                    @if ($deposit > 0)<span>{{ trans_choice('{1} about :count payday|[2,*] about :count paydays', (int) ceil($missing / $deposit), ['count' => (int) ceil($missing / $deposit)]) }}</span>@endif
+                    @if ($toGoal = $this->timeToGoal($featured, $featured->prepay_step))<span data-test="time-to-goal">{{ $toGoal }}</span>@endif
                 @else
                     <span class="font-medium text-warn">{{ __('Ready to prepay') }}</span>
                 @endif
@@ -636,6 +653,15 @@ new #[Title('Pockets and loans')] class extends Component {
             </div>
             @if ($reserve->target_amount)
                 <x-ui.bar :value="$reserve->balance / max(1, $reserve->target_amount)" :height="8" class="mt-3" />
+                @php $reserveMissing = $reserve->target_amount - $reserve->balance; @endphp
+                <div class="num mt-2.5 flex justify-between text-sm text-muted">
+                    @if ($reserveMissing > 0)
+                        <span>{{ __(':amount to go', ['amount' => money($reserveMissing)]) }}</span>
+                        @if ($toGoal = $this->timeToGoal($reserve, $reserve->target_amount))<span data-test="time-to-goal">{{ $toGoal }}</span>@endif
+                    @else
+                        <span class="font-medium text-accent">{{ __('Target reached') }}</span>
+                    @endif
+                </div>
             @endif
         </button>
     @endif
@@ -649,7 +675,14 @@ new #[Title('Pockets and loans')] class extends Component {
                     <div class="mt-3 truncate text-sm font-semibold">{{ $pocket->name }}</div>
                     <div class="num mt-1.5 text-xl font-semibold">{{ money_number($pocket->balance) }}</div>
                     <div class="num text-xs text-muted">{{ $goal ? '/ '.money($goal) : user_currency()->symbol() }}</div>
-                    @if ($goal)<x-ui.bar :value="$pocket->balance / max(1, $goal)" class="mt-2.5" />@endif
+                    @if ($goal)
+                        <x-ui.bar :value="$pocket->balance / max(1, $goal)" class="mt-2.5" />
+                        @if ($pocket->balance >= $goal)
+                            <div class="mt-1.5 text-xs font-medium text-accent">{{ __('Target reached') }}</div>
+                        @elseif ($toGoal = $this->timeToGoal($pocket, $goal))
+                            <div class="num mt-1.5 text-xs text-muted" data-test="time-to-goal">{{ $toGoal }}</div>
+                        @endif
+                    @endif
                 </button>
             @endforeach
         </div>

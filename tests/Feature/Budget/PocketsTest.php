@@ -7,6 +7,7 @@ use App\Actions\Budget\RecordPrepayment;
 use App\Actions\Budget\ResetBudget;
 use App\Actions\Budget\SaveLoan;
 use App\Enums\LineType;
+use App\Enums\PeriodMode;
 use App\Enums\PrepayMode;
 use App\Models\BudgetLine;
 use App\Models\Category;
@@ -324,4 +325,17 @@ it('splits pockets and loans into two tabs', function (): void {
         ->assertSee('data-test="tab-pots"', false)
         ->assertSee('data-test="tab-loans"', false)
         ->assertSee('Car loan');
+});
+
+it('shows how long the monthly saving takes to fill a pocket with a target', function (): void {
+    $holiday = Pocket::factory()->for($this->user)->create(['name' => 'Holiday', 'balance' => 100_000, 'target_amount' => 400_000, 'prepay_step' => null]);
+    $category = Category::factory()->for($this->user)->create(['name' => 'Holiday', 'type' => 'sinking']);
+    BudgetLine::factory()->for($this->user)->for($category)->create(['amount' => 70_000, 'pocket_id' => $holiday->id]);
+    Pocket::factory()->for($this->user)->create(['name' => 'Car', 'balance' => 300_000, 'target_amount' => 300_000, 'prepay_step' => null]);
+
+    $this->get(route('pockets'))->assertOk()->assertSee('about 5 months')->assertSee('Target reached');
+
+    $this->user->settings()->update(['period_mode' => PeriodMode::Payday, 'payday_day' => 10]);
+
+    $this->get(route('pockets'))->assertOk()->assertSee('about 5 paydays');
 });

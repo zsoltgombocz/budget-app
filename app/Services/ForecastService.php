@@ -94,4 +94,23 @@ final class ForecastService
 
         return intdiv(max(0, $variablePlanned - $variableSpent), $remainingDays);
     }
+
+    /**
+     * How many deposits a pocket still needs to reach its goal: 0 when it is already there,
+     * null when nothing goes into it.
+     */
+    public function periodsToGoal(int $balance, int $goal, int $deposit): ?int
+    {
+        $missing = $goal - $balance;
+
+        if ($missing <= 0) {
+            return 0;
+        }
+
+        if ($deposit <= 0) {
+            return null;
+        }
+
+        return intdiv($missing + $deposit - 1, $deposit);
+    }
 }

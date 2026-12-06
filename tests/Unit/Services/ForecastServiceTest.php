@@ -69,3 +69,12 @@ it('has no daily allowance once the budget is used up', function (): void {
     expect(new ForecastService()->dailyAllowance(100, 200, 5))->toBe(0)
         ->and(new ForecastService()->dailyAllowance(100, 0, 0))->toBe(0);
 });
+
+it('counts the deposits a pocket still needs to reach its goal', function (): void {
+    $service = new ForecastService;
+
+    expect($service->periodsToGoal(balance: 100_000, goal: 400_000, deposit: 50_000))->toBe(6)
+        ->and($service->periodsToGoal(balance: 100_000, goal: 400_000, deposit: 70_000))->toBe(5)
+        ->and($service->periodsToGoal(balance: 400_000, goal: 400_000, deposit: 50_000))->toBe(0)
+        ->and($service->periodsToGoal(balance: 0, goal: 400_000, deposit: 0))->toBeNull();
+});
