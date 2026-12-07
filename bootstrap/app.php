@@ -9,6 +9,9 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Livewire\Features\SupportFileUploads\MissingFileUploadsTraitException;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
+use Livewire\Mechanisms\HandleComponents\CorruptComponentPayloadException;
 use Sentry\Laravel\Integration;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -45,6 +48,14 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // The same error (class + place) is reported at most 20 times a day, so a hot bug or a
         // flood cannot use up the Sentry quota; the first reports already open the issue.
+        // Only tampered Livewire requests (vulnerability scanners) throw these; the request is
+        // refused either way, so they are not worth a Sentry event.
+        $exceptions->dontReport([
+            CannotUpdateLockedPropertyException::class,
+            MissingFileUploadsTraitException::class,
+            CorruptComponentPayloadException::class,
+        ]);
+
         $exceptions->throttle(fn (Throwable $e): Limit => Limit::perDay(20)->by($e::class.'@'.$e->getFile().':'.$e->getLine()));
 
         $exceptions->shouldRenderJsonWhen(

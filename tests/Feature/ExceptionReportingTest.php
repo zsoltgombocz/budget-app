@@ -2,6 +2,7 @@
 
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Exceptions\Handler;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 
 it('reports the same error at most 20 times a day', function (): void {
     $handler = resolve(ExceptionHandler::class);
@@ -26,4 +27,12 @@ it('reports the same error at most 20 times a day', function (): void {
     report($sameError());
 
     expect($reported)->toBe(21);
+});
+
+it('does not report tampered Livewire requests from scanners', function (): void {
+    $handler = resolve(ExceptionHandler::class);
+    assert($handler instanceof Handler);
+
+    expect($handler->shouldReport(new CannotUpdateLockedPropertyException('register')))->toBeFalse()
+        ->and($handler->shouldReport(new RuntimeException('Boom')))->toBeTrue();
 });
